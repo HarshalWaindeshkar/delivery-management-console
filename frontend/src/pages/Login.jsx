@@ -60,6 +60,7 @@ export default function Login() {
           </form>
           <div className="mt-6 rounded-xl border border-dashed border-slate-300 p-4 text-sm">
             <p className="font-semibold text-slate-700">Demo accounts</p>
+            <p className="mt-1 text-xs text-slate-500">These public demo credentials are shared. Do not enter personal or sensitive information.</p>
             <div className="mt-2 flex flex-wrap gap-2">
               <button type="button" className="btn-secondary btn-sm" onClick={() => fill('admin@beram.com', 'Admin@123')}>Fill admin</button>
               <button type="button" className="btn-secondary btn-sm" onClick={() => fill('rider1@beram.com', 'Rider@123')}>Fill rider</button>

@@ -16,6 +16,8 @@ Admins create and accept orders → the **server** auto-assigns the nearest free
 
 ## Demo logins
 
+These credentials are public and shared by anyone using the demo. Do not enter personal, customer, or otherwise sensitive information. For a real deployment, replace or remove the seeded demo accounts and disable `SEED_IF_EMPTY` after initial setup.
+
 | Role | Email | Password |
 |---|---|---|
 | Admin | `admin@beram.com` | `Admin@123` |
