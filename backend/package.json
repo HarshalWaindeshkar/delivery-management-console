@@ -11,7 +11,7 @@
     "postinstall": "prisma generate",
     "migrate": "prisma migrate deploy",
     "seed": "node prisma/seed.js",
-    "test": "cross-env NODE_ENV=test node tests/setupDb.js && cross-env NODE_ENV=test node --test --test-concurrency=1 tests/"
+    "test": "cross-env NODE_ENV=test node tests/setupDb.js && cross-env NODE_ENV=test node --test --test-concurrency=1 \"tests/*.test.js\""
   },
   "prisma": { "seed": "node prisma/seed.js" },
   "dependencies": {
