@@ -1,0 +1,22 @@
+# docker compose up --build   →  UI http://localhost:5173 · API http://localhost:4000
+services:
+  db:
+    image: postgres:16
+    environment: { POSTGRES_USER: postgres, POSTGRES_PASSWORD: postgres, POSTGRES_DB: delivery_console }
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck: { test: ["CMD-SHELL", "pg_isready -U postgres"], interval: 5s, timeout: 5s, retries: 10 }
+  backend:
+    build: ./backend
+    depends_on: { db: { condition: service_healthy } }
+    environment:
+      DATABASE_URL: postgresql://postgres:postgres@db:5432/delivery_console
+      JWT_SECRET: docker-dev-secret-change-me
+      FRONTEND_URL: http://localhost:5173
+      SEED_IF_EMPTY: "true"
+    ports: ["4000:4000"]
+  frontend:
+    build: { context: ./frontend, args: { VITE_API_URL: "http://localhost:4000" } }
+    depends_on: [backend]
+    ports: ["5173:80"]
+volumes:
+  pgdata:

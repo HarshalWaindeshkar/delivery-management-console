@@ -3,6 +3,7 @@
  *   1 admin, 10 riders (with locations), 5 stores (Nagpur), 200 orders in every status.
  * Run with:  npm run seed
  */
+import { fileURLToPath } from 'url';
 import bcrypt from 'bcryptjs';
 import { prisma } from '../src/config/prisma.js';
 
@@ -27,7 +28,7 @@ const point = () => ({ latitude: round6(rand(21.09, 21.17)), longitude: round6(r
 const minutes = (n) => n * 60 * 1000;
 const amount = () => Math.round(rand(150, 2500) * 100) / 100;
 
-async function main() {
+export async function seedDatabase() {
   console.log('Seeding…');
   await prisma.$transaction([
     prisma.order.deleteMany(),
@@ -127,9 +128,12 @@ async function main() {
   console.log(`\nAdmin  : ${ADMIN.email} / ${ADMIN.password}\nRiders : rider1@beram.com … rider10@beram.com / ${RIDER_PASSWORD}`);
 }
 
-main()
-  .catch((e) => {
-    console.error(e);
-    process.exitCode = 1;
-  })
-  .finally(() => prisma.$disconnect());
+// Run directly (`npm run seed`) → seed, then close the connection. Imported by the server → just export.
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  seedDatabase()
+    .catch((e) => {
+      console.error(e);
+      process.exitCode = 1;
+    })
+    .finally(() => prisma.$disconnect());
+}
