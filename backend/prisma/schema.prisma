@@ -1,0 +1,79 @@
+// Delivery Management Console – database schema.
+// engineType "client" = Rust-free Prisma Client using the `pg` driver adapter.
+generator client {
+  provider   = "prisma-client-js"
+  engineType = "client"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  ADMIN
+  RIDER
+}
+
+enum OrderStatus {
+  placed
+  accepted
+  rider_assigned
+  picked_up
+  delivered
+  cancelled
+}
+
+model User {
+  id        Int            @id @default(autoincrement())
+  name      String
+  email     String         @unique
+  password  String // bcrypt hash, never plaintext
+  role      Role
+  createdAt DateTime       @default(now())
+  location  RiderLocation?
+  orders    Order[]
+}
+
+model Store {
+  id        Int      @id @default(autoincrement())
+  name      String
+  address   String
+  latitude  Float
+  longitude Float
+  createdAt DateTime @default(now())
+  orders    Order[]
+}
+
+model Order {
+  id                Int         @id @default(autoincrement())
+  customerName      String
+  storeId           Int
+  riderId           Int?
+  customerLatitude  Float
+  customerLongitude Float
+  amount            Decimal     @db.Decimal(10, 2)
+  status            OrderStatus @default(placed)
+  cancelReason      String? // "admin" | "auto_timeout"
+  createdAt         DateTime    @default(now())
+  acceptedAt        DateTime?
+  assignedAt        DateTime?
+  pickedUpAt        DateTime?
+  deliveredAt       DateTime?
+  cancelledAt       DateTime?
+  store             Store       @relation(fields: [storeId], references: [id])
+  rider             User?       @relation(fields: [riderId], references: [id], onDelete: SetNull)
+
+  @@index([status, createdAt])
+  @@index([riderId, status])
+  @@index([createdAt])
+}
+
+model RiderLocation {
+  id        Int      @id @default(autoincrement())
+  riderId   Int      @unique
+  latitude  Float
+  longitude Float
+  updatedAt DateTime @default(now()) @updatedAt
+  rider     User     @relation(fields: [riderId], references: [id], onDelete: Cascade)
+}
